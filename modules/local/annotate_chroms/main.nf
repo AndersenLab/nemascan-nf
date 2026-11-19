@@ -8,6 +8,7 @@ process ANNOTATE_CHROMS {
 
     input:
     record(
+        meta: Map,
         vcf: Path,
         vcf_index: Path,
         chrom_numbering: Path
@@ -15,6 +16,7 @@ process ANNOTATE_CHROMS {
 
     output:
     record(
+        meta: [id: "annotated"],
         vcf: file("annotated.vcf.gz"),
         vcf_index: file("annotated.vcf.gz.tbi")
     )

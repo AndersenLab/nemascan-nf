@@ -62,7 +62,7 @@ workflow MEDIATION {
     // Split significant qtl file and extract regions from eQTL file 
     ch_sig_qtl_norm = ch_sig_qtl
         .flatMap { row -> row.qtl.splitCsv ( sep:"\t", header:true ) }
-        .map { row -> new QtlRecord(row) }
+        .map { row -> record(row) }
         .map { row -> record(key:row.trait, qtl_record:record(meta: [
             id:"${row.trait}_${row.method}_${row.CHROM}_${row.startPOS}_${row.endPOS}",
             trait_name:row.trait,
@@ -100,26 +100,4 @@ workflow MEDIATION {
 
     emit:
     med_results: Channel<MediationRecord> = ch_single_mediation
-}
-
-process TEST {
-
-    label "local"
-    maxRetries 0
-
-    conda null
-    container null
-
-    input:
-    record(
-        trait: Path
-    )
-
-    output:
-    stdout()
-
-    script:
-    """
-    wc -l ${trait}
-    """
 }

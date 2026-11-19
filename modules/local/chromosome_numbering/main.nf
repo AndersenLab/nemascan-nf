@@ -5,6 +5,7 @@ process CHROMOSOME_NUMBERING {
 
     input:
     record(
+        meta: Map,
         vcf: Path,
         vcf_index: Path
     )

@@ -4,7 +4,11 @@ process GET_VCF_STRAINS {
     label "local"
 
     input:
-        record(vcf: Path)
+    record(
+        meta: Map,
+        vcf: Path,
+        vcf_index: Path
+    )
 
     output:
     file("vcf_strains.txt")

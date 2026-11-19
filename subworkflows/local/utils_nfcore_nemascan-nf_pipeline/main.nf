@@ -22,6 +22,7 @@ include { UTILS_NEXTFLOW_PIPELINE   } from '../../nf-core/utils_nextflow_pipelin
 */
 
 record VcfRecord {
+    meta: Map
     vcf: Path
     vcf_index: Path
 }
@@ -40,8 +41,8 @@ workflow PIPELINE_INITIALISATION {
 
     take:
     version: Boolean                // boolean: Display version and exit
-    validate_params: Boolean        // boolean: Boolean whether to validate parameters against the schema at runtime
-    monochrome_logs: Boolean        // boolean: Do not use coloured log outputs
+    _validate_params: Boolean        // boolean: Boolean whether to validate parameters against the schema at runtime
+    _monochrome_logs: Boolean        // boolean: Do not use coloured log outputs
     nextflow_cli_args: List<String> // array: List of positional nextflow CLI args
     outdir: Path                    // path: The output directory where the results will be saved
     
@@ -107,20 +108,20 @@ workflow PIPELINE_INITIALISATION {
         .combine (
             channel.fromPath ( params.vcf_index, checkIfExists: true )
         )
-        .map { row -> record(vcf: row[0], vcf_index: row[1]) }
+        .map { row -> record(meta: [id: 'vcf'], vcf: row[0], vcf_index: row[1]) }
 
     if (finemapping) {
         ch_imputed_vcf = channel.fromPath ( params.imputed, checkIfExists: true )
         .combine (
             channel.fromPath ( params.imputed_index, checkIfExists: true )
         )
-            .map { row -> record(vcf: row[0], vcf_index: row[1]) }
+            .map { row -> record(meta: [id: 'imputed'], vcf: row[0], vcf_index: row[1]) }
     } else {
         ch_imputed_vcf = channel.fromPath ( params.vcf, checkIfExists: true )
         .combine (
             channel.fromPath ( params.vcf_index, checkIfExists: true )
         )
-            .map { row -> record(vcf: row[0], vcf_index: row[1]) }
+            .map { row -> record(meta: [id: 'imputed'], vcf: row[0], vcf_index: row[1]) }
     }
 
     if (matrix_only == false && params.annotation != null) {
@@ -164,7 +165,11 @@ workflow PIPELINE_INITIALISATION {
     if (params.git_info != null) {
         ch_git = channel.fromPath ( params.git_info, checkIfExists: true )
             .flatMap { csv -> csv.splitCsv(sep: "\t", header: true) }
-            .map { row -> record(row) }
+            .map { row -> record(
+                repo: "${row['repository']}",
+                branch: "${row['revision']}",
+                commit: "${row['commitId']}",
+            ) }
     } else {
         ch_git = channel.of ( record(
             repo: "${workflow.repository}",
@@ -194,7 +199,7 @@ workflow PIPELINE_INITIALISATION {
 workflow PIPELINE_COMPLETION {
 
     take:
-    outdir: Path          //    path: Path to output directory where results will be published
+    _outdir: Path          //    path: Path to output directory where results will be published
     monochrome_logs: Boolean // boolean: Disable ANSI colour codes in log output
 
     main:
@@ -222,7 +227,9 @@ workflow PIPELINE_COMPLETION {
 // Validate channels from input samplesheet
 //
 def validateInputSamplesheet(input) {
-    def (metas, fastqs) = input[1..2]
+    def results = input[1..2]
+    def metas = results[0]
+    def fastqs = results[1]
 
     // Check that multiple runs of the same sample are of the same datatype i.e. single-end / paired-end
     def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size == 1

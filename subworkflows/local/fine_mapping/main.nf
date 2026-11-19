@@ -50,6 +50,10 @@ record FineMapRecord {
     meta: Map
     gwa: Path
 }
+record RoiRecord {
+    meta: Map
+    matrix: Path
+}
 
 workflow FINE_MAPPING {
 
@@ -65,7 +69,7 @@ workflow FINE_MAPPING {
     ch_qtl = ch_broad_gwa
         .map { row -> row.qtl }
         .flatMap { csv -> csv.splitCsv ( sep:"\t", header:true ) }
-        .map{ row -> new QtlRecord(row) }
+        .map{ row -> record(row) }
         .filter { row -> row.CHROM != "MtDNA" }
         .map { row -> record(
             meta: [
@@ -170,5 +174,5 @@ workflow FINE_MAPPING {
 
     emit:
     finemap_gwa: Channel<FineMapRecord> = ch_append_annotations
-    roi_genotype_matrix: Channel<Path>  = ch_make_fm_genotype_matrix
+    roi_genotype_matrix: Channel<RoiRecord>  = ch_make_fm_genotype_matrix
 }

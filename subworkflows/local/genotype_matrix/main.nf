@@ -18,6 +18,7 @@ include { MAKE_GENOTYPE_MATRIX                       } from '../../../modules/lo
 */
 
 record VcfRecord {
+    meta: Map
     vcf: Path
     vcf_index: Path
 }
@@ -40,14 +41,12 @@ workflow GENOTYPE_MATRIX {
     ch_clean_traits_input = ch_traits
         .combine ( ch_isogroups )
         .combine( ch_get_vcf_strains )
-        .combine( channel.of ( params.summarization_method ) )
-        .combine( channel.of ( params.skip_pruning ) )
         .map { row -> record(
             traits: row[0],
             isogroups: row[1],
             vcf_strains: row[2],
-            summarization_method: row[3],
-            skip_pruning: row[4]
+            summarization_method: params.summarization_method,
+            skip_pruning: params.skip_pruning
         ) }
 
     ch_clean_traits = CLEAN_TRAITS (
@@ -70,11 +69,11 @@ workflow GENOTYPE_MATRIX {
             .combine ( ch_included_strains )
             .map { row -> row[0] + record(samples: row[1]) }
     )
+    .map { row -> row + record(maf: params.maf) }
 
     // Find a LD-pruned set of markers
     ch_ld_pruned_markers = LD_PRUNED_MARKERS (
-        ch_vcf_filter,
-        params.maf
+        ch_vcf_filter
     )
 
     // Prune VCF file and convert to genotype matrix

@@ -8,6 +8,7 @@ process MAKE_GENOTYPE_MATRIX {
 
     input:
     record(
+        meta: Map,
         vcf: Path,
         vcf_index: Path,
         markers: Path
@@ -15,8 +16,10 @@ process MAKE_GENOTYPE_MATRIX {
 
     output:
     record(
+
         matrix: file("Genotype_Matrix.tsv"),
         vcf: record(
+            meta: [id: "pruned"],
             vcf: file("pruned.vcf.gz"),
             vcf_index: file("pruned.vcf.gz.tbi")
         )

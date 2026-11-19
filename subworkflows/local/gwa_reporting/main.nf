@@ -62,26 +62,13 @@ workflow GWA_REPORTING {
 
     main:
     ch_trait_names = ch_broad_gwa
-        .map { row -> row.meta.trait_name }
+        .map { row -> "${row.meta.trait_name}" }
         .unique ( )
 
     if (params.genes != null) {
         ch_genes = channel.fromPath( params.genes, checkIfExists:true )
     } else {
         ch_genes = channel.empty()
-    }
-
-    if (params.git_head != null) {
-        ch_git_head = channel.fromPath( params.git_head, checkIfExists:true )
-    } else if (workflow.repository != null ) {
-        ch_git_params = channel.of( record(
-            repository: workflow.repository,
-            revision: workflow.revision,
-            commitId: workflow.commitId
-         ))
-        //  ch_git_head = GIT2FILE( ch_git_params ).out
-    } else {
-        ch_git_head = channel.empty()
     }
 
     // Assemble config file for gwa report
@@ -184,15 +171,10 @@ workflow GWA_REPORTING {
     // Reformat config collections for writing config files
     ch_config = ch_config_collection
         .map { row -> 
-            def entries = []
-            def files = []
-            row[1].each { R ->
-                entries.add(R.entry)
-                files.addAll(R.files)
-            }
-            record(trait_name: row[0], config: entries.join("\n"), paths: files, template: file("${projectDir}/assets/report_template.html"))
+            def entries = row[1].collect { R -> R.entry }
+            def files = row[1].collectMany { R -> R.files }.toList()
+            record(trait_name: "${row[0]}", config: entries.join("\n"), paths: files, template: file("${projectDir}/assets/report_template.html"))
         }
-        .map { row -> new ConfigRecord(row) }
 
     ch_gwa_report = GWA_REPORT (
         ch_config

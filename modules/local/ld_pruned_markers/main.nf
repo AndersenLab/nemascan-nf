@@ -8,10 +8,11 @@ process LD_PRUNED_MARKERS {
 
     input:
     record(
+        meta: Map,
         vcf: Path,
-        vcf_index: Path
+        vcf_index: Path,
+        maf: BigDecimal
     )
-    maf: BigDecimal
 
     output:
     file("plink.prune.in")

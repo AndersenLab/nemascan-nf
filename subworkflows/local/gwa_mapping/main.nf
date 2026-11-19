@@ -22,6 +22,7 @@ include { NARROW_H2                                     } from '../../../modules
 */
 
 record VcfRecord {
+    meta: Map
     vcf: Path
     vcf_index: Path
 }
@@ -102,7 +103,7 @@ workflow GWA_MAPPING {
     // Extract chromosome names
     ch_genotype_matrix_eigen_input = ch_chromosome_numbering
         .flatMap { row -> row.splitCsv ( sep:"\t", header:true ) }
-        .map { row -> new ChromNumRecord(row) }
+        .map { row -> record(row) }
         .combine (
             ch_genotype_matrix
         )
@@ -118,7 +119,7 @@ workflow GWA_MAPPING {
 
     ch_independent_tests = ch_genotype_matrix_eigen
         .flatMap { row -> row.splitCsv( sep:"\t", header:true ) }
-        .map { row -> new EigenRecord(row) }
+        .map { row -> record(row) }
         .map { row -> row.eigen.toDouble() }
         .reduce { a, b -> a + b }
 
@@ -154,7 +155,18 @@ workflow GWA_MAPPING {
             by: 'key'
         )
         .combine ( ch_independent_tests )
-        .map { row -> row[0].h2_record + row[0].gwa_record + record(meta: row[0].h2_record.meta + row[0].gwa_record.meta + [independent_tests: row[1]]) }
+        .map { row -> record(
+            meta: [
+                trait_name: row[0].key.trait_name,
+                method: row[0].key.method,
+            ],
+            trait: row[0].gwa_record.trait,
+            gwa: row[0].gwa_record.gwa,
+            qtl: row[0].gwa_record.qtl,
+            matrix: row[0].h2_record.matrix,
+            h2: row[0].h2_record.h2,
+            independent_tests: row[1].toBigDecimal(),
+        )}
 
     emit:
     broad_gwa: Channel<BroadRecord>   = ch_broad_mappings

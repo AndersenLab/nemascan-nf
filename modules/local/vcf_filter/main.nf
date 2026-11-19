@@ -8,6 +8,7 @@ process VCF_FILTER {
 
     input:
     record(
+        meta: Map,
         vcf: Path,
         vcf_index: Path,
         samples: Path
@@ -15,6 +16,7 @@ process VCF_FILTER {
 
     output:
     record(
+        meta: [id: 'filtered'],
         vcf: file("filtered.vcf.gz"),
         vcf_index: file("filtered.vcf.gz.tbi")
     )

@@ -8,6 +8,7 @@ process VCF_TO_PLINK {
 
     input:
     record(
+        meta: Map,
         vcf: Path,
         vcf_index: Path
     )

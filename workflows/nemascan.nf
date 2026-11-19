@@ -21,6 +21,7 @@ include { COLLECT_VERSIONS              } from '../modules/local/collect_version
 */
 
 record VcfRecord {
+    meta: Map
     vcf: Path
     vcf_index: Path
 }
@@ -101,21 +102,21 @@ workflow NEMASCAN {
         ch_chrom_numbers = gwa_mapping_call.chromosome_numbers
         ch_independent_tests = STR2FILE_IT(
             ch_broad_gwa
-                .map { row -> row.meta.independent_tests }
-                .collect ( )
+                .map { row -> row.independent_tests }
+                .reduce { a, b -> a + b } 
                 .map { row -> record(
                     name:"independent_tests.txt",
-                    value:row[0].toString()
+                    value: "${row}"
                 ) }
         )
         ch_h2 = STR2FILE_H2(
             ch_broad_gwa
-                .flatMap { row -> row.h2.splitCsv( sep:"\t", header:false ) }
+                .map { row -> row.h2.splitCsv( sep:"\t", header:false ) }
                 .map { row -> "${row[0]}\t${row[1]}" }
-                .collect ( )
+                .reduce { a, b -> "${a}\n${b}"}
                 .map { row -> record(
                     name:"trait_heritability.tsv",
-                    value:row.join("\n")
+                    value:row
                 ) }
         )
 
@@ -180,7 +181,7 @@ workflow NEMASCAN {
 
     // Compile versions of tools used in the workflow
     ch_versions = channel.topic("versions")
-        .map { row -> new VersionRecord(row) }
+        .map { row -> record(row) }
         .map { row -> "${row.tool}\t${row.version}" }
         .collect ( )
 
