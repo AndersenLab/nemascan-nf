@@ -19,6 +19,7 @@ record BroadGwaRecord {
     gwa: Path
     qtl: Path
     h2: Path
+    independent_tests: BigDecimal
 }
 record FineMapGwaRecord {
     meta: Map
@@ -106,7 +107,7 @@ workflow GWA_REPORTING {
         .mix (
             ch_broad_gwa
                 .map { row -> tuple(row.meta.trait_name, record(
-                    entry: "independent_tests\t${row.meta.independent_tests}",
+                    entry: "independent_tests\t${row.independent_tests}",
                     files: []
                 )) }
                 .unique ( )

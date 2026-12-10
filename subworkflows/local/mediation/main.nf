@@ -63,7 +63,7 @@ workflow MEDIATION {
     ch_sig_qtl_norm = ch_sig_qtl
         .flatMap { row -> row.qtl.splitCsv ( sep:"\t", header:true ) }
         .map { row -> record(row) }
-        .map { row -> record(key:row.trait, qtl_record:record(meta: [
+        .map { row -> record(key:"${row.trait}_${row.method}", qtl_record:record(meta: [
             id:"${row.trait}_${row.method}_${row.CHROM}_${row.startPOS}_${row.endPOS}",
             trait_name:row.trait,
             method:row.method,
@@ -73,7 +73,7 @@ workflow MEDIATION {
             end:row.endPOS.toInteger()]))
         }
         .join ( ch_normalize_trait
-            .map { row -> record(key: row.meta.trait_name, trait:row.trait) },
+            .map { row -> record(key: "${row.meta.trait_name}_${row.meta.method}", trait:row.trait) },
             by: 'key'
         )
         .combine ( ch_eqtl )

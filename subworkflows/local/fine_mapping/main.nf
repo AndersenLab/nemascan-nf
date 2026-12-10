@@ -123,14 +123,14 @@ workflow FINE_MAPPING {
 
     // Combine with correct trait from the split traits channel
     ch_plink_trait = ch_gcta64_grm
-        .map { row -> record(key: row.meta.trait_name, grm_record: row) }
+        .map { row -> record(key: "${row.meta.trait_name}_${row.meta.true_method}", grm_record: row) }
         .join (
             ch_broad_gwa
-                .map { row -> record(key: row.meta.trait_name, gwa_record: record(trait: row.trait)) },
+                .map { row -> record(key: "${row.meta.trait_name}_${row.meta.method}", gwa_record: record(trait: row.trait)) },
             by: "key"
         )
         .map { row ->
-            row.grm_record + record( meta: row.grm_record.meta + [trait_name: row.key]) + row.gwa_record
+            row.grm_record + record( meta: row.grm_record.meta + [trait_name: row.grm_record.meta.trait_name]) + row.gwa_record
         }
 
     ch_gcta64_gwas = GCTA64_GWAS (
