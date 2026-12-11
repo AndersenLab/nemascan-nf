@@ -143,9 +143,9 @@ workflow PIPELINE_INITIALISATION {
     }
 
     if (mediation) {
-        ch_eqtl = channel.fromPath ( params.transcript_eqtl, checkIfExists: true )
+        ch_eqtl = channel.fromPath ( params.eqtl_file, checkIfExists: true )
             .combine (
-                channel.fromPath ( params.transcript_expression, checkIfExists: true )
+                channel.fromPath ( params.expression_file, checkIfExists: true )
             )
             .map { row -> record(eqtl: row[0], expression: row[1]) }
     } else {

@@ -19,8 +19,8 @@ params {
     mapping: Boolean               = true
     finemapping: Boolean           = true
     mediation: Boolean             = false
-    transcript_eqtl: String        = null
-    transcript_expression: String  = null
+    eqtl_file: String              = null
+    expression_file: String        = null
     genes: String                  = null
     skip_pruning: Boolean          = false
     summarization_method: String   = "median"
@@ -135,8 +135,8 @@ workflow {
         log.info "Imputed Index                           = ${params.imputed_index}"
     }
     if (params.mediation){
-        log.info "Transcript eQTL                         = ${params.transcript_eqtl}"
-        log.info "Transcript expression                   = ${params.transcript_expression}"
+        log.info "Transcript eQTL                         = ${params.eqtl_file}"
+        log.info "Transcript expression                   = ${params.expression_file}"
     }
     if (!params.skip_report){
         log.info "Genes                                   = ${params.genes}"
