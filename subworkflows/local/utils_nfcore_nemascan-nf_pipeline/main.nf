@@ -93,10 +93,10 @@ workflow PIPELINE_INITIALISATION {
     if (finemapping && params.imputed == null) {
         error_message = error_message + "For fine-mapping an imputed vcf file path must be passed with --imputed\n"
     }
-    if (mediation && params.transcript_eqtl == null) {
+    if (mediation && params.eqtl_file == null) {
         error_message = error_message + "For mediation a transcript eqtl file path must be passed with --transcript_eqtl\n"
     }
-    if (mediation && params.transcript_expression == null) {
+    if (mediation && params.expression_file == null) {
         error_message = error_message + "For mediation a transcript expression file path must be passed with --transcript_expression\n"
     }
     if (error_message.length() > 0) {
